@@ -110,8 +110,8 @@ class PhpXdebugPlugin(AbstractPlugin):
                     if entry != "":
                         try:
                             key, value = entry.split("=", 1)
-                        except ValueError:
-                            raise RiptideCliError("Invalid value for --config.", ctx)
+                        except ValueError as err:
+                            raise RiptideCliError("Invalid value for --config.", ctx) from err
                         config_dict[key] = value
                 self._update_flag(ctx.system_config["project"], config_dict, PARAMETERS_FLAG_NAME)
 
