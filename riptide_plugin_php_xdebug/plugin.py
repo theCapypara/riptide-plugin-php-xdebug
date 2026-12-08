@@ -110,8 +110,8 @@ class PhpXdebugPlugin(AbstractPlugin):
                     if entry != "":
                         try:
                             key, value = entry.split("=", 1)
-                        except ValueError:
-                            raise RiptideCliError("Invalid value for --config.", ctx)
+                        except ValueError as err:
+                            raise RiptideCliError("Invalid value for --config.", ctx) from err
                         config_dict[key] = value
                 self._update_flag(ctx.system_config["project"], config_dict, PARAMETERS_FLAG_NAME)
 
@@ -199,9 +199,8 @@ class PhpXdebugPlugin(AbstractPlugin):
             raise ValueError("Tried to get the Xdebug version before the engine backend was initialized.")
         if self._cached_xdebug_version is None:
             version = self._detect_xdebug_version(config)
-            if not version:
-                if SystemFlag.IS_CLI:
-                    warn(Console(), f"Could not reliably detect the XDebug version. Please see: {WARNING_URL}")
+            if not version and SystemFlag.IS_CLI:
+                warn(Console(), f"Could not reliably detect the XDebug version. Please see: {WARNING_URL}")
             self._cached_xdebug_version = version if version is not None else 2
         return self._cached_xdebug_version
 
